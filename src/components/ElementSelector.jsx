@@ -1,5 +1,5 @@
+// src/components/ElementSelector.jsx
 import React from 'react';
-import { elementsData } from '../physics_models/elementsData';
 
 const COLORS = {
   'alkali': 'bg-pink-300 hover:bg-pink-400 text-pink-900',
@@ -20,7 +20,6 @@ const STATUS_LABEL = {
   liquid: 'ของเหลว (ทำฟิล์มไม่ได้)'
 };
 
-// ย้ายออกมานอก component เพื่อไม่ให้ถูกสร้างใหม่ทุกครั้งที่ลาก slider
 function ElementBox({ el, isSelected, onSelect }) {
   const style = isSelected
     ? 'bg-blue-600 text-white ring-4 ring-blue-300 scale-110 z-20 shadow-xl'
@@ -38,28 +37,33 @@ function ElementBox({ el, isSelected, onSelect }) {
   );
 }
 
-const mainTable = elementsData.filter(el => el.period <= 7);
-const lanthanides = elementsData.filter(el => el.category === 'lanthanide');
-const actinides = elementsData.filter(el => el.category === 'actinide');
-
-function Slider({ label, value, min, max, onChange, color }) {
+function Slider({ label, value, min, max, step = 1, onChange, color }) {
   return (
     <div className="bg-slate-100 p-4 rounded-xl border border-slate-200">
       <label className="block text-sm font-bold text-slate-700 mb-2">{label}: {value}</label>
-      <input type="range" min={min} max={max} value={value}
+      <input type="range" min={min} max={max} step={step} value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         className={`w-full h-2 ${color} rounded-lg appearance-none cursor-pointer`} />
     </div>
   );
 }
 
-export default function ElementSelector({ selectedElement: el, onSelectElement, deltaT, setDeltaT, thickness, setThickness }) {
+export default function ElementSelector({
+  elementsData, selectedElement: el, onSelectElement,
+  deltaT, setDeltaT, thickness, setThickness, lengthL, setLengthL
+}) {
+  const mainTable = elementsData.filter(e => e.period <= 7);
+  const lanthanides = elementsData.filter(e => e.category === 'lanthanide');
+  const actinides = elementsData.filter(e => e.category === 'actinide');
+
   const ok = el.status === 'ok';
   const rows = [
     ['Z', el.id],
     ['ρ (bulk)', ok ? `${el.resistivity} μΩ·cm` : STATUS_LABEL[el.status]],
     ['θ_SH', ok ? el.spinHallAngle : '-'],
     ['λ_s', ok ? `${el.spinDiffusionLength} nm` : '-'],
+    ['L (ความยาวชิ้นงาน)', `${lengthL} mm`],
+    ['μ_atom (Hund)', `${el.atomicMoment} μ_B`],
     ['μ_sat (ferromagnet)', el.isMagnetic ? `${el.magneticMoment} μ_B` : 'non-magnetic (0)'],
     ['α_ANE', `${el.aneCoefficient} μV/K`]
   ];
@@ -85,6 +89,7 @@ export default function ElementSelector({ selectedElement: el, onSelectElement, 
 
       <Slider label="ความต่างอุณหภูมิ ΔT (K)" value={deltaT} min={-50} max={50} onChange={setDeltaT} color="bg-blue-200" />
       <Slider label="ความหนาฟิล์ม t (nm)" value={thickness} min={1} max={40} onChange={setThickness} color="bg-purple-200" />
+      <Slider label="ความยาวชิ้นงาน L (mm)" value={lengthL} min={1.0} max={10.0} step={0.1} onChange={setLengthL} color="bg-emerald-200" />
 
       <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 shadow-inner">
         <h3 className="font-bold text-blue-900 mb-2 border-b border-blue-200 pb-1">

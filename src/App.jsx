@@ -1,56 +1,88 @@
-import React, { useState } from 'react';
-import 'katex/dist/katex.min.css';
-import { BlockMath } from 'react-katex';
-import ElementSelector from './components/ElementSelector';
-import ResultChart from './components/ResultChart';
-import ComparisonTable from './components/ComparisonTable';
-import { elementsData } from './physics_models/elementsData';
+// src/App.jsx
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import HomePage from './pages/HomePage';
+import SimulatorPage from './pages/SimulatorPage';
+import NewSimulatorPage from './pages/NewSimulatorPage';
 
-const Panel = ({ n, color, title, children, className = '' }) => (
-  <div className={`bg-white p-6 rounded-2xl shadow-sm border border-slate-200 ${className}`}>
-    <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center border-b pb-3">
-      <span className={`${color} text-white w-8 h-8 rounded-full flex items-center justify-center mr-3 text-sm`}>{n}</span>
-      {title}
-    </h2>
-    {children}
-  </div>
-);
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
 
-export default function App() {
-  const pt = elementsData.find(e => e.symbol === 'Pt');
-  const [selectedElement, setSelectedElement] = useState(pt);
-  const [deltaT, setDeltaT] = useState(20);
-  const [thickness, setThickness] = useState(15);
+function LockZoom() {
+  useEffect(() => {
+    const preventPinch = (e) => {
+      if (e.touches && e.touches.length > 1) {
+        e.preventDefault();
+      }
+    };
+    const preventGesture = (e) => e.preventDefault();
+    const preventWheelZoom = (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('touchmove', preventPinch, { passive: false });
+    document.addEventListener('gesturestart', preventGesture, { passive: false });
+    document.addEventListener('gesturechange', preventGesture, { passive: false });
+    document.addEventListener('wheel', preventWheelZoom, { passive: false });
+
+    return () => {
+      document.removeEventListener('touchmove', preventPinch);
+      document.removeEventListener('gesturestart', preventGesture);
+      document.removeEventListener('gesturechange', preventGesture);
+      document.removeEventListener('wheel', preventWheelZoom);
+    };
+  }, []);
+
+  return null;
+}
+
+// แยกตัวจัดการ Layout เพื่อสั่งซ่อน Footer เฉพาะหน้าที่ต้องการให้มีแค่แนบบา
+// แทนที่เฉพาะฟังก์ชัน AppLayout เดิมใน src/App.jsx
+function AppLayout() {
+  const location = useLocation();
+
+  // รายชื่อหน้าที่เป็นโหมดโปรแกรมแดชบอร์ด (ซ่อน Footer + ล็อกเต็มจอจริงตั้งแต่แท็บเล็ตขึ้นไป)
+  const dashboardPaths = ['/simulator-new'];
+  const isDashboard = dashboardPaths.includes(location.pathname);
 
   return (
-    <div className="min-h-screen bg-slate-100 p-4 md:p-8 font-sans text-slate-800">
-      <div className="max-w-screen-2xl mx-auto space-y-8">
-        <header className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-center">
-          <h1 className="text-2xl md:text-4xl font-extrabold text-blue-900 mb-2">
-            The Prediction Model of Spin Seebeck Coefficient on Periodic Table
-          </h1>
-          <div className="text-slate-500 text-sm md:text-base font-medium">
-            <BlockMath math="V_{\text{SSE}} = V_{\text{ISHE}} + V_{\text{ANE}}" />
-          </div>
-        </header>
+    <div
+      className={`flex flex-col bg-black font-sans ${
+        isDashboard
+          ? 'min-h-[100dvh] md:h-[100dvh] md:overflow-hidden'
+          : 'min-h-screen'
+      }`}
+    >
+      <Navbar />
 
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
-          <Panel n="1" color="bg-blue-600" title="เลือกธาตุและปรับพารามิเตอร์" className="xl:col-span-4">
-            <ElementSelector
-              selectedElement={selectedElement} onSelectElement={setSelectedElement}
-              deltaT={deltaT} setDeltaT={setDeltaT}
-              thickness={thickness} setThickness={setThickness}
-            />
-          </Panel>
-          <Panel n="2" color="bg-green-600" title="ผลจำลองกลไกและแรงดันไฟฟ้า" className="xl:col-span-8">
-            <ResultChart selectedElement={selectedElement} deltaT={deltaT} thickness={thickness} />
-          </Panel>
-        </div>
-
-        <Panel n="3" color="bg-purple-600" title="เปรียบเทียบผลทำนายกับผลทดลอง">
-          <ComparisonTable />
-        </Panel>
+      <div className={`flex-1 flex flex-col ${isDashboard ? 'min-h-0' : ''}`}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/simulator" element={<SimulatorPage />} />
+          <Route path="/simulator-new" element={<NewSimulatorPage />} />
+        </Routes>
       </div>
+
+      {!isDashboard && <Footer />}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <LockZoom />
+      <AppLayout />
+    </BrowserRouter>
   );
 }

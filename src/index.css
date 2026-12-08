@@ -1,1 +1,50 @@
 @import "tailwindcss";
+
+/* ซ่อนแถบ Scrollbar ด้านข้าง และป้องกันการซูมด้วยนิ้ว */
+html,
+body {
+  -ms-overflow-style: none;  /* Edge รุ่นเก่า / IE */
+  scrollbar-width: none;     /* Firefox */
+  touch-action: pan-x pan-y; /* ล็อกไม่ให้จีบนิ้วหรือแตะ 2 ครั้งเพื่อซูม */
+  overscroll-behavior: none; /* ป้องกันการดึงหน้าจอเด้งเลยขอบบนมือถือ/แท็บเล็ต */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;             /* Chrome, Safari, Edge, Opera */
+}
+
+/* ความโค้งแบบ iOS (Squircle / Continuous Corners) */
+.ios-btn {
+  border-radius: 70px;
+  corner-shape: squircle;
+  isolation: isolate; /* บังคับให้ตัดขอบเลเยอร์แสงด้านในตามรูปทรง Squircle */
+}
+
+.ios-card {
+  border-radius: 70px;
+  corner-shape: squircle;
+  isolation: isolate;
+}
+
+/* ให้เลเยอร์ด้านในรับทั้งความโค้งและรูปทรง Squircle จากตัวแม่ */
+.ios-inherit {
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+
+/* แอนิเมชันแสงสว่างวาบตรงจุดที่คลิกภายในปุ่ม */
+@keyframes btn-click-flash {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-btn-click-flash {
+  animation: btn-click-flash 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
