@@ -31,7 +31,9 @@ function areAdjustmentValuesEqual(a, b) {
 
 
 // ที่อยู่ Backend Python (FastAPI) — หากตั้ง proxy ใน vite.config.js แล้ว สามารถเปลี่ยนเป็น '' ได้
-const API_BASE_URL = 'http://127.0.0.1:8000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ??
+  (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
 
 // ฟังก์ชันช่วยดึงค่าตัวแปรจาก JSON ของ Python รองรับชื่อคีย์หลายรูปแบบทั้งชั้นนอกและชั้นใน
 function formatPhysicsValue(val, unit = '') {

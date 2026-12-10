@@ -73,7 +73,7 @@ def predict_spin_hall_angle(z: int, d_electrons: int, category: str) -> float:
     c = pt["theta"] / (pt["Z"] ** 4)
     sign = -1.0 if d_electrons <= 5 else 1.0
     factor = 1.0 if category == "transition" else CALIBRATION["NON_TRANSITION_SH"]
-    return round(sign * factor * c * (z ** 4), 5)
+    return sign * factor * c * (z ** 4)
 
 
 def predict_spin_diffusion_length(z: int, rho0: float, is_magnetic: bool) -> float:
